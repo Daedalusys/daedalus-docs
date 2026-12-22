@@ -7,13 +7,14 @@ outline: [2, 3]
 
 ## 仓库布局
 
-四个 Go 仓库以**平级目录**形态 clone,仓名必须与主仓 `go.work` 的路径对应:
+三个 Go 仓库以**平级目录**形态 clone,仓名必须与主仓 `go.work` 的路径对应;
+`daedalus-agent` 是独立模块、独立构建独立发版,不在这条桥里。
 
 ```
-daedalus-core/      # 镜像编排 + core runtime + copilot 源码
+daedalus-core/      # 镜像编排 + core runtime + copilot 源码;go.work 在这里
 daedalus-sdk/       # 公开 contract 仓
 daedalus-plugins/   # 能力插件 monorepo
-daedalus-agent/     # 异构被控端单二进制
+daedalus-agent/     # 异构被控端单二进制(独立模块)
 ```
 
 `just verify-dev-layout` 守这条布局:兄弟仓就位 + `go.mod` 的模块路径匹配。
