@@ -1,0 +1,20 @@
+/* Site-wide typography tweaks for Chinese prose. */
+
+:root {
+  --vp-font-family-base: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Source Han Sans SC', sans-serif;
+  --vp-font-family-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Menlo, Consolas,
+    'Liberation Mono', monospace;
+}
+
+/* Generated data tables carry wide identifier columns; let them scroll instead of
+   squeezing the prose. */
+.vp-doc table {
+  display: block;
+  overflow-x: auto;
+}
+
+.vp-doc td code,
+.vp-doc th code {
+  white-space: nowrap;
+}

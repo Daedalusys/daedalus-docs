@@ -1,0 +1,24 @@
+{
+  "name": "daedalus-docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Daedalus 文档站(VitePress + GitHub Pages)",
+  "scripts": {
+    "facts": "node scripts/generate-facts.mjs",
+    "dev": "npm run docs:dev",
+    "build": "npm run docs:build",
+    "preview": "npm run docs:preview",
+    "docs:dev": "npm run facts && vitepress dev docs",
+    "docs:build": "npm run facts && vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4",
+    "vue": "3.5.13"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
