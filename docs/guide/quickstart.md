@@ -108,8 +108,9 @@ daedalus "看一下系统版本"                # L0 会问 y/n,然后在沙箱�
   `daedalus-tx package.set` 会被明确拒绝 —— `package` kind 只适用于 `daedalus-agent` 节点。
 - `policy.set` 在 atomic 节点上目前也写不进去(真源在只读的 composefs 上),见
   [daedalus-core#188](https://github.com/Daedalusys/daedalus-core/issues/188)。
-- 审计落 `/var/log/daedalus/audit.jsonl`。非 root 身份写不进那里时的回退行为按插件而异,
-  已知缺口见 [安全与信任](../guide/security.md)。
+- 审计落 `/var/log/daedalus/audit.jsonl`。非 root 且未显式配路径时回退到
+  `$HOME/.local/share/daedalus/audit.jsonl`;两个文件各自成链,验链时 `--log-path` 要指向实际文件,
+  见 [安全与信任](./security.md) 与 [常见问题](./faq.md)。
 - copilot 的退出码:`0` 成功 / `1` 运行期失败 / `2` 用法或前置不满足(缺 key、审计不可写)。
 
 下一步:[能做什么](./capabilities.md) 看能力边界,或 [跨机 5 分钟 demo](./fleet-demo.md) 看多机形态。

@@ -7,12 +7,12 @@ outline: [2, 3]
 
 ## 能上生产吗
 
-不能,当前形态是 alpha 试用镜像。理由不是功能没做完,而是三件事还没有收口:
+不能,当前形态是 alpha 试用镜像。非 root 审计落点([daedalus-core#252](https://github.com/Daedalusys/daedalus-core/issues/252))
+已在当前发布钉里修好:没有显式路径时自动回退到 `$HOME/.local/share/daedalus/audit.jsonl`
+(`DAEDALUS_AUDIT_LOG_PATH` 仍原样使用),`daedalus.fs` 的写型工具在链写不进去时先拒绝。还有两件事没有收口:
 
 - 能力服务器默认不由 systemd 启动,客户端直连时拿不到进程身份隔离、只读根、系统调用过滤与凭据隔离
   —— 详见 [安全与信任](./security.md)。
-- 非 root 身份下的审计落点还没有在发布件里修好
-  ([daedalus-core#252](https://github.com/Daedalusys/daedalus-core/issues/252))。
 - 跨机的演示层、controller runtime 与评估 harness 还在 P4 / P5。
 
 评估用的最短路径是 [快速开始](./quickstart.md):下载、校验、QEMU 起机、跑一次带回滚的事务。
@@ -20,10 +20,16 @@ outline: [2, 3]
 ## 审计日志在哪,怎么验
 
 - root 身份写的审计落在 `/var/log/daedalus/audit.jsonl`。
-- 非 root 身份的落点按写者而异:copilot 有 `$HOME` 回退,能力服务器没有
-  ([daedalus-core#252](https://github.com/Daedalusys/daedalus-core/issues/252))。
-- 验链:`sudo daedalus-audit verify --log-path /var/log/daedalus/audit.jsonl`。
+- 非 root 身份且没有显式配路径时,审计回退到 `$HOME/.local/share/daedalus/audit.jsonl`
+  ([daedalus-core#252](https://github.com/Daedalusys/daedalus-core/issues/252) 已在当前发布钉里修好,
+  copilot 与能力服务器共用 SDK 的同一套落点解析)。
+- 显式 `DAEDALUS_AUDIT_LOG_PATH` 原样使用,不探测也不回退。
+- 系统链与用户链是两个文件、各自从创世哈希起链;验链时 `--log-path` 要指向实际落点:
+  `sudo daedalus-audit verify --log-path /var/log/daedalus/audit.jsonl` 或
+  `daedalus-audit verify --log-path "$HOME/.local/share/daedalus/audit.jsonl"`。
   链是 `SHA256(timestamp + identity + tool + args_str + outcome + prev_hash)`,创世哈希为 64 个 `0`。
+- `daedalus.fs` 的写型工具先写审计再改文件:链写不进去就直接拒绝(`isError=true`,目标不变);
+  其余插件写失败只在 stderr 告警、工具照常返回。
 - 审计文件只经 `daedalus-audit` CLI 与 SDK 的审计入口写入;直接改文件一定会打断链。
 
 ## 为什么只有 alpha
